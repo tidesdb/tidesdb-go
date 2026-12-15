@@ -199,7 +199,7 @@ func scanKeys(t *testing.T, txn *Transaction, cf *ColumnFamily) []string {
 }
 
 func TestVersion(t *testing.T) {
-	if Version != "0.10.0" {
+	if Version != "0.10.1" {
 		t.Fatalf("Unexpected binding version %s", Version)
 	}
 	if TidesDBVersion != "10.3.0" {
@@ -950,6 +950,29 @@ func TestTransactionReset(t *testing.T) {
 	}
 	expectValue(t, db, cf, "a", "1")
 	expectValue(t, db, cf, "b", "2")
+}
+
+func TestIsolationOutsideTheEnum(t *testing.T) {
+	db := openTestDB(t)
+	cf := createCF(t, db, "bad_isolation")
+
+	_, err := db.BeginTxnWithIsolation(IsolationLevel(99))
+	expectCode(t, err, ErrInvalidArgs, "begin above the enum")
+	_, err = db.BeginTxnWithIsolation(IsolationLevel(-1))
+	expectCode(t, err, ErrInvalidArgs, "begin below the enum")
+
+	txn := beginTxn(t, db, IsolationReadCommitted)
+	if err := txn.Put(cf, []byte("k"), []byte("v")); err != nil {
+		t.Fatalf("Failed to put: %v", err)
+	}
+	expectCode(t, txn.Reset(IsolationLevel(99)), ErrInvalidArgs, "reset above the enum")
+	if state, _ := txn.State(); state != TxnActive {
+		t.Fatalf("Expected active after a refused reset, got %s", state)
+	}
+	if err := txn.Commit(); err != nil {
+		t.Fatalf("Failed to commit after a refused reset: %v", err)
+	}
+	expectValue(t, db, cf, "k", "v")
 }
 
 func TestTransactionResetAfterRollback(t *testing.T) {

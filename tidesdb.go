@@ -35,7 +35,7 @@ import (
 )
 
 // Version is the release of this binding.
-const Version = "0.10.0"
+const Version = "0.10.1"
 
 // TidesDBVersion is the TidesDB release this binding is written against.
 const TidesDBVersion = "10.3.0"
@@ -208,6 +208,13 @@ func errorFromCode(code C.int, context string) error {
 // errInvalid reports a call on a closed or freed handle.
 func errInvalid(context string) error {
 	return &Error{Code: ErrInvalidArgs, Context: context}
+}
+
+// validIsolation reports whether isolation is one of the levels the library defines. The
+// library reports a level outside them as out of memory, so callers refuse one with
+// ErrInvalidArgs before it gets there.
+func validIsolation(isolation IsolationLevel) bool {
+	return isolation >= IsolationReadUncommitted && isolation <= IsolationSerializable
 }
 
 // RaiseOpenFileLimit raises this process's open-file ceiling toward desired

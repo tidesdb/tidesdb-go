@@ -13,7 +13,7 @@ If you want to download the source of this document, you can find it [here](http
 
 ## Getting Started
 
-The `tidesdb-go` module provides cgo bindings for TidesDB, an embeddable key-value storage engine based on a log-structured merge-tree. This release (0.10.0) binds **TidesDB 10.3.0**.
+The `tidesdb-go` module provides cgo bindings for TidesDB, an embeddable key-value storage engine based on a log-structured merge-tree. This release (0.10.1) binds **TidesDB 10.3.0**.
 
 ### Versioning
 
@@ -27,13 +27,13 @@ The module's minor version follows the TidesDB major version it binds:
 Pick the release that matches the TidesDB library you link:
 
 ```bash
-go get github.com/tidesdb/tidesdb-go@v0.10.0 # TidesDB 10.x
+go get github.com/tidesdb/tidesdb-go@v0.10.1 # TidesDB 10.x
 ```
 
 Two constants report what you got:
 
 ```go
-fmt.Println(tidesdb_go.Version)        // "0.10.0", this module's release
+fmt.Println(tidesdb_go.Version)        // "0.10.1", this module's release
 fmt.Println(tidesdb_go.TidesDBVersion) // "10.3.0", the TidesDB release it binds
 ```
 
@@ -459,7 +459,7 @@ Rolling back to or releasing a savepoint that does not exist returns `ErrNotFoun
 
 #### Transaction Reset
 
-`Reset` discards a transaction's state, committed or not, and begins it again at a new isolation level and a fresh snapshot, detaching any iterator still open under it:
+`Reset` discards a transaction's state, committed or not, and begins it again at a new isolation level and a fresh snapshot, detaching any iterator still open under it. A level outside the `Isolation` constants returns `ErrInvalidArgs` and leaves the transaction as it was, and `BeginTxnWithIsolation` refuses one the same way:
 
 ```go
 txn.Put(cf, []byte("a"), []byte("1"))
