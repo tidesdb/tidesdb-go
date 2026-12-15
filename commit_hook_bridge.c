@@ -24,8 +24,8 @@ int commit_hook_bridge(const tidesdb_commit_op_t *ops, int num_ops,
     return goCommitHookCallback((tidesdb_commit_op_t *)ops, num_ops, commit_seq, ctx);
 }
 
-int set_commit_hook_bridge(tidesdb_column_family_t *cf, uintptr_t ctx)
+int set_commit_hook_bridge(tidesdb_t *db, tidesdb_column_family_t *cf, uintptr_t ctx)
 {
-    return tidesdb_cf_set_commit_hook(cf, (tidesdb_commit_hook_fn)commit_hook_bridge,
+    return tidesdb_cf_set_commit_hook(db, cf, (tidesdb_commit_hook_fn)commit_hook_bridge,
                                       (void *)ctx);
 }
