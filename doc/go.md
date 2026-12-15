@@ -13,7 +13,7 @@ If you want to download the source of this document, you can find it [here](http
 
 ## Getting Started
 
-The `tidesdb-go` module provides cgo bindings for TidesDB, an embeddable key-value storage engine based on a log-structured merge-tree. It binds **TidesDB 10.3.0**.
+The `tidesdb-go` module provides cgo bindings for TidesDB, an embeddable key-value storage engine based on a log-structured merge-tree. This release (0.10.0) binds **TidesDB 10.3.0**.
 
 ### Versioning
 
@@ -22,8 +22,20 @@ The module's minor version follows the TidesDB major version it binds:
 | tidesdb-go | TidesDB |
 |------------|---------|
 | 0.9.x | 9.x |
+| 0.10.x | 10.x |
 
-Pick the release that matches the TidesDB library you link.
+Pick the release that matches the TidesDB library you link:
+
+```bash
+go get github.com/tidesdb/tidesdb-go@v0.10.0 # TidesDB 10.x
+```
+
+Two constants report what you got:
+
+```go
+fmt.Println(tidesdb_go.Version)        // "0.10.0", this module's release
+fmt.Println(tidesdb_go.TidesDBVersion) // "10.3.0", the TidesDB release it binds
+```
 
 ### Prerequisites
 

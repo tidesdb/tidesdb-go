@@ -198,6 +198,15 @@ func scanKeys(t *testing.T, txn *Transaction, cf *ColumnFamily) []string {
 	return keys
 }
 
+func TestVersion(t *testing.T) {
+	if Version != "0.10.0" {
+		t.Fatalf("Unexpected binding version %s", Version)
+	}
+	if TidesDBVersion != "10.3.0" {
+		t.Fatalf("Unexpected TidesDB version %s", TidesDBVersion)
+	}
+}
+
 func TestOpenClose(t *testing.T) {
 	config := testConfig(t.TempDir())
 	db, err := Open(config)

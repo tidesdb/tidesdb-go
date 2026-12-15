@@ -34,6 +34,12 @@ import (
 	"unsafe"
 )
 
+// Version is the release of this binding.
+const Version = "0.10.0"
+
+// TidesDBVersion is the TidesDB release this binding is written against.
+const TidesDBVersion = "10.3.0"
+
 // CompressionAlgorithm the compression algorithm type. A column family applies
 // compression as a stage of its encoding pipeline.
 type CompressionAlgorithm int
