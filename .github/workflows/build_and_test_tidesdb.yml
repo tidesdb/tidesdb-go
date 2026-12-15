@@ -7,6 +7,9 @@ on:
     branches: [ "master" ]
   workflow_dispatch:
 
+env:
+  TIDESDB_VERSION: v10.3.0
+
 jobs:
   build-and-test:
     strategy:
@@ -30,11 +33,9 @@ jobs:
           repository: tidesdb/tidesdb-go
           path: tidesdb-go
 
-      - name: Checkout tidesdb repo
-        uses: actions/checkout@v4
-        with:
-          repository: tidesdb/tidesdb
-          path: tidesdb
+      - name: Clone tidesdb at the pinned release
+        shell: bash
+        run: git clone --depth 1 --branch ${{ env.TIDESDB_VERSION }} https://github.com/tidesdb/tidesdb.git tidesdb
 
       - name: Install dependencies (Linux)
         if: runner.os == 'Linux'
@@ -55,6 +56,7 @@ jobs:
           install: >-
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-pkgconf
             mingw-w64-x86_64-make
             mingw-w64-x86_64-zstd
             mingw-w64-x86_64-lz4
@@ -161,13 +163,17 @@ jobs:
         run: |
           cd tidesdb-go
           go mod tidy
+          test -z "$(gofmt -l .)"
+          go vet ./...
           go test -v ./...
+          go test -race ./...
 
       - name: Run Go tests (macOS)
         if: runner.os == 'macOS'
         run: |
           cd tidesdb-go
           go mod tidy
+          go vet ./...
           go test -v ./...
 
       - name: Run Go tests (Windows)
@@ -177,7 +183,7 @@ jobs:
           export PATH="/mingw64/bin:$PATH"
           export CGO_ENABLED=1
           export CGO_CFLAGS="-I/mingw64/include"
-          export CGO_LDFLAGS="-L/mingw64/lib -ltidesdb -lzstd -llz4 -lsnappy -lws2_32 -lbcrypt"
+          export CGO_LDFLAGS="-L/mingw64/lib -ltidesdb -lzstd -llz4 -lsnappy -lpthread -lws2_32 -lbcrypt"
           cd tidesdb-go
           go mod tidy
           go test -v ./...
