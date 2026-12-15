@@ -199,7 +199,7 @@ func scanKeys(t *testing.T, txn *Transaction, cf *ColumnFamily) []string {
 }
 
 func TestVersion(t *testing.T) {
-	if Version != "0.10.0" {
+	if Version != "0.10.1" {
 		t.Fatalf("Unexpected binding version %s", Version)
 	}
 	if TidesDBVersion != "10.3.0" {

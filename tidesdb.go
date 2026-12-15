@@ -35,7 +35,7 @@ import (
 )
 
 // Version is the release of this binding.
-const Version = "0.10.0"
+const Version = "0.10.1"
 
 // TidesDBVersion is the TidesDB release this binding is written against.
 const TidesDBVersion = "10.3.0"
