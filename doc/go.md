@@ -459,7 +459,7 @@ Rolling back to or releasing a savepoint that does not exist returns `ErrNotFoun
 
 #### Transaction Reset
 
-`Reset` discards a transaction's state, committed or not, and begins it again at a new isolation level and a fresh snapshot, detaching any iterator still open under it:
+`Reset` discards a transaction's state, committed or not, and begins it again at a new isolation level and a fresh snapshot, detaching any iterator still open under it. A level outside the `Isolation` constants returns `ErrInvalidArgs` and leaves the transaction as it was, and `BeginTxnWithIsolation` refuses one the same way:
 
 ```go
 txn.Put(cf, []byte("a"), []byte("1"))

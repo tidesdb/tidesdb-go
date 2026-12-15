@@ -210,6 +210,13 @@ func errInvalid(context string) error {
 	return &Error{Code: ErrInvalidArgs, Context: context}
 }
 
+// validIsolation reports whether isolation is one of the levels the library defines. The
+// library reports a level outside them as out of memory, so callers refuse one with
+// ErrInvalidArgs before it gets there.
+func validIsolation(isolation IsolationLevel) bool {
+	return isolation >= IsolationReadUncommitted && isolation <= IsolationSerializable
+}
+
 // RaiseOpenFileLimit raises this process's open-file ceiling toward desired
 // descriptors so a database can keep more sstables open. Because TidesDB sizes
 // MaxOpenSSTables to fit this at open time, call it BEFORE Open. This is an

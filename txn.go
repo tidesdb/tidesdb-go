@@ -108,6 +108,9 @@ func (db *TidesDB) BeginTxnWithIsolation(isolation IsolationLevel) (*Transaction
 	if db == nil || db.db == nil {
 		return nil, errInvalid("failed to begin transaction with isolation")
 	}
+	if !validIsolation(isolation) {
+		return nil, errInvalid("failed to begin transaction with isolation")
+	}
 	var txn *C.tidesdb_txn_t
 	result := C.tidesdb_txn_begin_with_isolation(db.db, C.tidesdb_isolation_level_t(isolation), &txn)
 	return db.wrapTxn(result, txn, "failed to begin transaction with isolation")
@@ -470,7 +473,7 @@ func (txn *Transaction) Free() {
 // under it.
 func (txn *Transaction) Reset(isolation IsolationLevel) error {
 	t := txn.handle()
-	if t == nil {
+	if t == nil || !validIsolation(isolation) {
 		return errInvalid("failed to reset transaction")
 	}
 	result := C.tidesdb_txn_reset(t, C.tidesdb_isolation_level_t(isolation))
